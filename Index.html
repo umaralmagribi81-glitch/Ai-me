@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Video Editor Free</title>
+  <style>
+    body { background: #0b0f19; color: #eee; font-family: Arial, sans-serif; }
+    .editor { max-width: 800px; margin: 50px auto; padding: 20px; background: #1a1f2e; border-radius: 12px; box-shadow: 0 0 20px rgba(0,0,0,0.6);}
+    h1 { text-align: center; color: #0af; }
+    input, button { display: block; margin: 20px auto; }
+    .btn { background: linear-gradient(90deg, #0077ff, #00d4ff); color: #fff; font-size: 16px; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+    .btn:hover { opacity: 0.85; }
+    video { width: 100%; margin-top: 20px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="editor">
+    <h1>⚡ AI Video Editor (Beta)</h1>
+    <input type="file" id="uploader" accept="video/*" />
+    <button class="btn" id="process">✨ Apply AI Filter</button>
+    <video id="preview" controls></video>
+  </div>
+
+  <script type="module">
+    import { createFFmpeg, fetchFile } from 'https://unpkg.com/@ffmpeg/ffmpeg@0.11.1/dist/ffmpeg.min.js';
+    const ffmpeg = createFFmpeg({ log: true });
+
+    document.getElementById('process').onclick = async () => {
+      const file = document.getElementById('uploader').files[0];
+      if (!file) return alert('Pilih video dulu ya!');
+      await ffmpeg.load();
+      ffmpeg.FS('writeFile', 'in.mp4', await fetchFile(file));
+      // Contoh efek AI: ubah jadi grayscale
+      await ffmpeg.run('-i', 'in.mp4', '-vf', 'hue=s=0', 'out.mp4');
+      const data = ffmpeg.FS('readFile', 'out.mp4');
+      const url = URL.createObjectURL(new Blob([data.buffer], { type: 'video/mp4' }));
+      document.getElementById('preview').src = url;
+    };
+  </script>
+</body>
+</html>
